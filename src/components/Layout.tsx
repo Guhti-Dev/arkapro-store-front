@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useCart } from '../lib/cart'
 import { mediaUrl, menuHref, useStore } from '../lib/store'
 import { CartDrawer } from './CartDrawer'
+import { RichHtml } from '../lib/richText'
 import { IconBag, IconClose, IconFacebook, IconInstagram, IconMenu, IconSearch, IconTiktok, IconUser, IconWhatsApp, IconYoutube } from './Icons'
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -107,7 +108,7 @@ function Footer({ whatsapp }: { whatsapp: string | null }) {
       <div className="container footer__grid">
         <div>
           <div className="footer__brand">{store.name}</div>
-          {f.about && <p className="footer__about">{f.about}</p>}
+          <RichHtml value={f.about} className="footer__about" />
           {socials.length > 0 && <div className="footer__socials">{socials.map(s => <a key={s.label} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label}>{s.icon}</a>)}</div>}
         </div>
         <div>

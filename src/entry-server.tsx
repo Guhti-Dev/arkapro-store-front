@@ -3,7 +3,8 @@ import { StaticRouter } from 'react-router-dom/server'
 import { App, Closed } from './App'
 import { DataProvider, type ApiResult, type Cache } from './lib/data'
 import { blockPaths, paths } from './lib/paths'
-import { fontsHref, HeadProvider, mediaUrl, themeCss, type HeadData } from './lib/store'
+import { HeadProvider, mediaUrl, type HeadData } from './lib/store'
+import { compileStoreCss, fontsHref } from './lib/styleCompiler'
 import type { Store } from './lib/types'
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -60,9 +61,15 @@ export async function render(url: string, callApi: (path: string) => Promise<Api
     favicon ? `<link rel="icon" href="${esc(favicon)}">` : '',
     store.preview || /^\/(checkout|conta|pedido|carrinho)/.test(pathname) ? '<meta name="robots" content="noindex">' : '',
     '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
-    `<link rel="stylesheet" href="${esc(fontsHref(a))}">`,
-    `<style>${themeCss(a).replace(/</g, '')}</style>`,
+    `<link rel="stylesheet" href="${esc(fontsHref(store.config))}">`,
+    // Publicada: arquivo de CSS da versão (cache longo). Prévia: CSS do rascunho no próprio HTML.
+    store.preview || !(store.configVersion > 0)
+      ? `<style id="store-css">${compileStoreCss(store.config)}</style>`
+      : `<link rel="stylesheet" id="store-css" href="/_css/v${store.configVersion}.css">`,
   ].filter(Boolean).join('\n    ')
 
   return { status: head.status ?? 200, head: tags, html, data: { store, cache } }
 }
+
+/** Usado pelo servidor para gerar o arquivo /_css/v{n}.css. */
+export { compileStoreCss }

@@ -2,7 +2,8 @@ export type Json = Record<string, any>
 
 export interface Category { id: string; name: string; slug: string; description?: string | null }
 
-export interface Block { id: string; type: string; hidden?: boolean; settings: Json }
+/** style: estilo da seção no editor visual (computador e celular); vira CSS em styleCompiler. */
+export interface Block { id: string; type: string; hidden?: boolean; settings: Json; style?: { desktop?: Json; mobile?: Json } }
 
 export interface StoreConfig {
   appearance: Json
@@ -17,6 +18,8 @@ export interface Store {
   id: string; slug: string; name: string; themeKey: string; config: StoreConfig
   whatsApp?: string | null; contactEmail?: string | null; contactPhone?: string | null; address?: string | null
   categories: Category[]; preview: boolean; paymentMethods: string[]; mediaBaseUrl: string
+  /** Versão publicada do visual (nome do arquivo de CSS: /_css/v{n}.css). */
+  configVersion: number
 }
 
 export interface ProductCard {

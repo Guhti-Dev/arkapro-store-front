@@ -5,6 +5,7 @@ import { paths } from '../lib/paths'
 import { useHead, useStore } from '../lib/store'
 import type { Paged, ProductCard as Card } from '../lib/types'
 import { NotFound } from './NotFound'
+import { RichHtml, richTextToPlain } from '../lib/richText'
 
 const SORTS = [
   ['', 'Mais recentes'], ['featured', 'Destaques'], ['price-asc', 'Menor preço'], ['price-desc', 'Maior preço'], ['name', 'Nome (A-Z)'],
@@ -20,7 +21,7 @@ export function Listing() {
   const { data, loading } = useApi<Paged<Card>>(slug && !category ? null : paths.listing(search, slug))
 
   const title = category?.name ?? (q ? `Busca: “${q}”` : sale ? 'Ofertas' : 'Todos os produtos')
-  useHead({ title: `${title} | ${store.name}`, description: category?.description ?? undefined, status: slug && !category ? 404 : undefined })
+  useHead({ title: `${title} | ${store.name}`, description: richTextToPlain(category?.description).slice(0, 160) || undefined, status: slug && !category ? 404 : undefined })
   if (slug && !category) return <NotFound />
 
   const set = (key: string, value: string | null) => {
@@ -38,7 +39,7 @@ export function Listing() {
       <div className="listing__head">
         <div>
           <h1 className="page-title">{title}</h1>
-          {category?.description && <p className="muted">{category.description}</p>}
+          <RichHtml value={category?.description} className="muted listing__desc" />
         </div>
         <span className="muted small">{data ? `${data.total} produto${data.total === 1 ? '' : 's'}` : '\u00a0'}</span>
       </div>

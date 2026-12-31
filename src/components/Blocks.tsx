@@ -6,9 +6,13 @@ import { mediaUrl, useStore } from '../lib/store'
 import type { Block, Json, Paged, ProductCard as Card } from '../lib/types'
 import { BenefitIcon, IconChevronDown, IconChevronLeft, IconChevronRight, IconStar } from './Icons'
 import { CardSkeleton, ProductCard } from './ProductCard'
+import { RichHtml } from '../lib/richText'
 
 export function Blocks({ blocks }: { blocks?: Block[] }) {
-  return <>{(blocks ?? []).filter(b => !b.hidden).map((b, i) => <BlockView key={b.id} block={b} first={i === 0} />)}</>
+  // data-s: o CSS gerado (styleCompiler) acha a seção por aqui
+  return <>{(blocks ?? []).filter(b => !b.hidden).map((b, i) => (
+    <div key={b.id} data-s={b.id} className="blk"><BlockView block={b} first={i === 0} /></div>
+  ))}</>
 }
 
 function BlockView({ block, first }: { block: Block; first: boolean }) {
@@ -153,7 +157,7 @@ function TextImage({ s }: { s: Json }) {
         {img && <div className="text-image__img"><img src={img} alt="" loading="lazy" /></div>}
         <div className="text-image__text">
           {s.title && <h2 className="section__title">{s.title}</h2>}
-          {s.text && <p className="prose">{s.text}</p>}
+          <RichHtml value={s.text} className="prose" />
           {s.buttonText && <SmartLink to={s.buttonLink} className="btn btn--outline">{s.buttonText}</SmartLink>}
         </div>
       </div>
@@ -209,7 +213,7 @@ function Faq({ s }: { s: Json }) {
         {items.map((q, i) => (
           <details key={i} className="faq__item">
             <summary>{q.question}<IconChevronDown /></summary>
-            <p>{q.answer}</p>
+            <RichHtml value={q.answer} className="faq__answer" />
           </details>
         ))}
       </div>
@@ -241,7 +245,7 @@ function RichText({ s }: { s: Json }) {
   return (
     <section className={`section container container--narrow rich rich--${s.align || 'left'}`}>
       {s.title && <h2 className="section__title">{s.title}</h2>}
-      {(s.text as string | undefined)?.split(/\n{2,}/).map((p, i) => <p key={i} className="prose">{p}</p>)}
+      <RichHtml value={s.text} className="prose" />
     </section>
   )
 }

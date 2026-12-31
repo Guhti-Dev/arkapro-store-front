@@ -10,6 +10,7 @@ import { useHead, useStore } from '../lib/store'
 import type { Product } from '../lib/types'
 import { IconCheck, IconChevronDown } from '../components/Icons'
 import { NotFound } from './NotFound'
+import { RichHtml, richTextToPlain } from '../lib/richText'
 
 export function ProductPage() {
   const { slug = '' } = useParams()
@@ -24,7 +25,7 @@ export function ProductPage() {
   useEffect(() => { setVariantId(null); setQty(1); setImage(0); setNeedVariant(false) }, [slug])
   useHead({
     title: p ? `${p.name} | ${store.name}` : undefined,
-    description: p?.description?.slice(0, 160) ?? undefined,
+    description: richTextToPlain(p?.description).slice(0, 160) || undefined,
     image: p?.images[0]?.url,
     status: error?.status === 404 ? 404 : undefined,
   })
@@ -103,7 +104,7 @@ export function ProductPage() {
           {p.description && (
             <details className="accordion" open>
               <summary>Descrição<IconChevronDown /></summary>
-              <div className="prose">{p.description.split(/\n+/).map((l, i) => <p key={i}>{l}</p>)}</div>
+              <RichHtml value={p.description} className="prose" />
             </details>
           )}
         </div>
